@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audit SEO & Accessibilità</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container header-flex">
+            <h1 style="letter-spacing: -2px; word-spacing: -2px;">
+                <span style="color:#1a73e8;">S</span><span style="color:#b31412;">e</span><span style="color:#fbbc04;">o</span>
+                <span style="color:#1a73e8; margin-left:8px;">&</span>
+                <span style="color:#1e8e3e; margin-left:8px;">A</span><span style="color:#b31412;">c</span><span style="color:#1a73e8;">c</span><span style="color:#fbbc04;">e</span><span style="color:#1e8e3e;">s</span><span style="color:#b31412;">s</span><span style="color:#1a73e8;">i</span><span style="color:#fbbc04;">b</span><span style="color:#1e8e3e;">i</span><span style="color:#b31412;">l</span><span style="color:#1a73e8;">i</span><span style="color:#fbbc04;">t</span><span style="color:#1e8e3e;">à</span>
+                <span style="color:#b31412; margin-left:8px;">A</span><span style="color:#1a73e8;">u</span><span style="color:#fbbc04;">d</span><span style="color:#1e8e3e;">i</span><span style="color:#b31412;">t</span><span style="color:#1a73e8;">o</span><span style="color:#fbbc04;">r</span>
+            </h1>
+            <span class="badge">v2.0</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="input-section glass-effect">
+            <div class="input-group">
+                <input type="url" id="url-input" placeholder="🔗 Inserisci l'URL del sito..." required />
+                <select id="analysis-type">
+                    <option value="seo">📊 Analisi SEO</option>
+                    <option value="accessibility">♿ Analisi Accessibilità</option>
+                    <option value="both">🔍 Analisi Completa (SEO + Accessibilità)</option>
+                </select>
+                <button id="analyze-btn" class="btn-primary pulse">🚀 Analizza</button>
+            </div>
+            <div class="loader" id="loader" style="display: none;">
+                <div class="spinner"></div>
+                <span>Analisi in corso...</span>
+            </div>
+            <div class="error-message" id="error-msg" style="display: none;"></div>
+        </section>
+
+        <section id="dashboard" class="dashboard" style="display: none;">
+            
+            <!-- ROW 1: Score + Priorità + Leggibilità -->
+            <div class="row-top">
+                <div class="score-card glass-effect">
+                    <div class="score-circle-container">
+                        <canvas id="score-circle" width="180" height="180"></canvas>
+                        <div class="score-text">
+                            <span id="score-value">0</span>
+                            <span class="score-label">/100</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="priority-card glass-effect">
+                    <h3>🚨 Cosa sistemare</h3>
+                    <div id="priority-list"></div>
+                </div>
+                <div class="readability-card glass-effect" id="readability-section">
+                    <h3>📖 Leggibilità</h3>
+                    <div class="flesch-bar"><div class="flesch-fill" id="flesch-fill"></div></div>
+                    <p id="flesch-text">--</p>
+                </div>
+            </div>
+
+            <!-- ROW 2: Metriche Cards -->
+            <div class="metrics-grid" id="metrics-grid"></div>
+
+            <!-- ROW 3: Grafici SEO (nascosti in modalità accessibilità) -->
+            <div class="charts-grid" id="charts-section">
+                <div class="chart-card glass-effect">
+                    <h3>📊 Punteggi per Categoria</h3>
+                    <canvas id="chart-radar"></canvas>
+                </div>
+                <div class="chart-card glass-effect">
+                    <h3>📑 Distribuzione Heading</h3>
+                    <canvas id="chart-headings"></canvas>
+                </div>
+                <div class="chart-card glass-effect">
+                    <h3>🔑 Parole Chiave</h3>
+                    <canvas id="chart-keywords"></canvas>
+                </div>
+            </div>
+
+            <!-- ROW 4: Performance Metrics (nascosti in modalità accessibilità) -->
+            <div id="performance-section" class="performance-section glass-effect" style="display:none;">
+                <h2 class="section-title-perf">⚡ Performance di Caricamento</h2>
+                <div class="perf-metrics-grid" id="perf-metrics-grid"></div>
+                <div class="perf-charts-grid">
+                    <div class="chart-card glass-effect">
+                        <h3>🎯 Core Web Vitals Score</h3>
+                        <canvas id="chart-perf-scores"></canvas>
+                    </div>
+                    <div class="chart-card glass-effect">
+                        <h3>⏱️ Tempi di Caricamento (s)</h3>
+                        <canvas id="chart-perf-timings"></canvas>
+                    </div>
+                </div>
+                <div class="perf-suggestions" id="perf-suggestions"></div>
+            </div>
+
+            <!-- ROW: Statistiche della Pagina (nascoste in modalità accessibilità) -->
+            <div id="page-stats-section" class="page-stats-section glass-effect" style="display:none;">
+                <h2 class="section-title-perf">📄 Statistiche della Pagina</h2>
+                <div class="page-stats-grid" id="page-stats-grid"></div>
+                <div class="page-charts-grid">
+                    <div class="chart-card glass-effect">
+                        <h3>📦 Peso per Tipo di Risorsa</h3>
+                        <canvas id="chart-resource-sizes"></canvas>
+                    </div>
+                    <div class="chart-card glass-effect">
+                        <h3>🔢 Numero di Richieste</h3>
+                        <canvas id="chart-resource-counts"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 5: Suggerimenti SEO e Accessibilità -->
+            <div class="bottom-sections" id="bottom-sections">
+                
+                <!-- SEO Section -->
+                <div class="bottom-col" id="seo-section" style="display:none;">
+                    <div class="suggestions-card glass-effect seo-card">
+                        <h2 class="section-title seo">🔧 Cosa migliorare nella SEO</h2>
+                        <p class="section-desc">Problemi rilevati e azioni consigliate</p>
+                        <ul id="seo-suggestions-list"></ul>
+                    </div>
+                </div>
+                
+                <!-- Accessibilità Section -->
+                <div class="bottom-col" id="a11y-section" style="display:none;">
+                    
+                    <!-- Card metriche accessibilità -->
+                    <div class="a11y-metrics-grid" id="a11y-metrics-grid"></div>
+                    
+                    <!-- Grafici accessibilità -->
+                    <div class="a11y-charts-grid">
+                        <div class="chart-card glass-effect">
+                            <h3>📊 Score Accessibilità</h3>
+                            <canvas id="chart-a11y-score"></canvas>
+                        </div>
+                        <div class="chart-card glass-effect">
+                            <h3>🔍 Tipologia Problemi</h3>
+                            <canvas id="chart-a11y-issues"></canvas>
+                            <div id="a11y-solutions" class="a11y-solutions"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Checklist WCAG -->
+                    <div class="suggestions-card glass-effect a11y-checklist-detailed">
+                        <h2 class="section-title a11y">✅ Checklist WCAG 2.1</h2>
+                        <p class="section-desc">Requisiti di accessibilità verificati</p>
+                        <div class="checklist-items" id="a11y-checklist-detailed"></div>
+                    </div>
+                    
+                    <!-- Suggerimenti -->
+                    <div class="suggestions-card glass-effect a11y-card">
+                        <h2 class="section-title a11y">♿ Cosa migliorare nell'Accessibilità</h2>
+                        <p class="section-desc">Problemi rilevati e azioni consigliate</p>
+                        <ul id="a11y-suggestions-list"></ul>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>🛠️ SEO & Accessibility Auditor v2.0 | Analisi: <span id="analysis-time"></span></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
