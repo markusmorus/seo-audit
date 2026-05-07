@@ -652,6 +652,14 @@ footer {
     }
     .input-group {
         flex-direction: column;
+        width: 100%;
+    }
+    .input-group input,
+    .input-group select,
+    .input-group .btn-primary {
+        width: 100%;
+        min-width: auto;
+        flex: none;
     }
     .charts-grid,
     .perf-charts-grid,
@@ -661,6 +669,9 @@ footer {
     }
     .bottom-sections.side-by-side {
         grid-template-columns: 1fr;
+    }
+    .container {
+        padding: 0 1rem;
     }
 }
 /* Soluzioni accessibilità */
